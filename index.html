@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة رياضيات رابع ف2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm teacher's resource room, tidy and calm.
+   IDEA: a school library shelf - each chapter is a shelf, each Word file a labelled binder.
+   PICTURE: the teacher's own pastel math background as the hero, with the library title set on it.
+   COLOUR and TYPE: her pink #E68AA0 + mint #BCCCC7 on blush white; Tajawal throughout.
+   LAYOUT: hero, search + filters, six chapter shelves, term-wide files, one download-all band. */
+:root{color-scheme:light dark;--bg:light-dark(#fffafb,#1b1719);--card:light-dark(#ffffff,#262023);--ink:light-dark(#3a2e33,#f3e9ec);--mute:light-dark(#7c6a71,#b9a8ae);--pink:#E68AA0;--pinkS:light-dark(#F3C9D3,#5a3440);--mint:light-dark(#BCCCC7,#3d504b);--mintD:light-dark(#4f6f68,#a9c7bf);--line:light-dark(#f0dde2,#3b2f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:clamp(300px,42vw,440px);background:#fff url(bg.png) center/cover no-repeat;display:grid;place-items:center;text-align:center;padding:48px 16px}
+:root[data-theme=dark] .hero{filter:brightness(.92)}
+.hero .in{max-width:760px;background:rgba(255,255,255,.82);backdrop-filter:blur(2px);border-radius:28px;padding:clamp(20px,3vw,34px) clamp(18px,4vw,44px);box-shadow:0 10px 40px rgba(230,138,160,.18);color:#3a2e33}
+.hero small{display:block;color:#5e7f78;font-weight:700;font-size:17px}
+.hero h1{margin:6px 0 10px;font-size:clamp(30px,5vw,50px);line-height:1.1;color:var(--pink);font-weight:800;text-wrap:balance}
+.hero p{margin:0 0 16px;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.stats span{background:#F3C9D3;border-radius:999px;padding:6px 16px;font-weight:700;white-space:nowrap}
+.stats span:nth-child(even){background:#BCCCC7}
+</style>
+<header class="hero">
+  <div class="in">
+    <small>الصف الرابع الابتدائي · الفصل الدراسي الثاني · 1448هـ</small>
+    <h1>المكتبة المتكاملة لرياضيات الرابع</h1>
+    <p>ملفاتكِ الأساسية والملفات الجديدة في مكان واحد: معاينة وتنزيل لكل ملف.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--pinkS);border-radius:14px;padding:0 14px;min-height:46px}
+.search:focus-within{border-color:var(--pink)}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:16px Tajawal,sans-serif;outline:none;min-height:42px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--mint);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:700}
+.chip[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:light-dark(#22332f,#eef6f3)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}.search input:focus-visible{outline:none}
+.tools .nav{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-top:10px;scrollbar-width:thin}
+@media(max-width:600px){.tools{position:static}}
+.nav a{flex:none;color:var(--mintD);text-decoration:none;font-weight:700;font-size:15px;padding:4px 10px;border-radius:8px;background:light-dark(#eef4f2,#253330)}
+</style>
+<div class="tools">
+  <div class="wrap">
+    <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="ابحثي عن درس أو ملف… مثل: الكسور المتكافئة" aria-label="بحث"></label>
+    <div class="chips" role="group" aria-label="تصفية">
+      <button class="chip" data-f="all" aria-pressed="true">الكل</button>
+      <button class="chip" data-f="lesson" aria-pressed="false">ملفات الدروس</button>
+      <button class="chip" data-f="term" aria-pressed="false">ملفات الجزء كاملًا</button>
+    </div>
+  </div>
+  <div class="wrap nav" id="nav"></div>
+</div>
+
+<style>
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 6px;color:var(--ink)}
+.lead{color:var(--mute);margin:0 0 22px}
+.shelf{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,26px);margin-bottom:22px;box-shadow:0 2px 0 var(--line)}
+.shelf-h{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
+.num{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--pinkS);color:light-dark(#8a3d52,#ffd6df);font-weight:800;font-size:24px;flex:none}
+.shelf-h h3{margin:0;font-size:22px;line-height:1.2}
+.shelf-h p{margin:0;color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.file{position:relative;display:flex;flex-direction:column;gap:6px;background:light-dark(#fff7f9,#2d2529);border:1px solid var(--line);border-inline-start:6px solid var(--pink);border-radius:16px;padding:14px 16px}
+.file.t2{border-inline-start-color:var(--mint)}
+.file h4{margin:0;font-size:18px;line-height:1.3}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--pinkS);color:light-dark(#8a3d52,#ffd6df);border-radius:999px;padding:1px 9px;vertical-align:middle;margin-inline-start:4px}
+.file .d{margin:0;color:var(--mute);font-size:15px}
+.meta{display:flex;gap:12px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(.95)}
+.btn.ghost{background:none;color:var(--mintD);border:2px solid var(--mint)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.msg{font-size:14px;min-height:1.2em;color:var(--mintD)}
+details.lessons{margin-top:14px}
+details.lessons summary{cursor:pointer;font-weight:700;color:var(--mintD);min-height:32px}
+details.lessons ol{margin:8px 0 0;padding-inline-start:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:6px}
+details.lessons li{background:light-dark(#f4f8f7,#243130);border-radius:10px;padding:6px 10px;font-size:15px}
+details.lessons li span{display:inline-block;direction:ltr;font-weight:700;color:var(--pink);margin-inline-end:6px}
+.empty{display:none;text-align:center;color:var(--mute);padding:30px}
+</style>
+<main class="band"><div class="wrap">
+  <section id="lessons-sec">
+    <h2>ملفات الدروس حسب الفصل</h2>
+    <p class="lead">لكل فصل: دفتر التحضير، وأوراق العمل، وبطاقات الخروج، واختبار الفصل مع نموذج إجابته.</p>
+    <div id="shelves"></div>
+  </section>
+  <section id="term-sec" style="margin-top:34px">
+    <h2>ملفات الجزء الثاني كاملًا</h2>
+    <p class="lead">الخطط والتحليل والمراجعات والألعاب واختبارات الفصلين، مع الخطة الفصلية والأسبوعية والمهام الأدائية والاختبارات القصيرة، تغطي الفصول الستة (7 – 12).</p>
+    <div class="shelf"><div class="grid" id="term"></div></div>
+  </section>
+  <p class="empty" id="empty">لا توجد ملفات تطابق البحث. جرّبي كلمة أخرى.</p>
+</div></main>
+
+<style>
+.all{background:var(--mint);color:light-dark(#22332f,#eef6f3)}
+.all .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.all h2{color:inherit;margin:0}
+.all p{margin:4px 0 0}
+.note{font-size:14px;color:var(--mute);text-align:center;padding:18px 16px 30px}
+</style>
+<section class="band all">
+  <div class="wrap">
+    <div><h2>تنزيل المكتبة كاملة</h2><p id="zipinfo">جميع ملفات Word في ملف مضغوط واحد.</p></div>
+    <div class="acts"><button class="btn" id="zipbtn" style="background:#3a2e33">تنزيل الملف المضغوط</button></div>
+    <div class="msg" id="zipmsg" style="color:#22332f;width:100%"></div>
+  </div>
+</section>
+<p class="note">الملفات قابلة للتعديل في Word: اكتبي اسم المدرسة والشعبة والتاريخ في الخانات الفارغة. صفحات الكتاب المذكورة من طبعة 1448هـ.</p>
+
+<style>
+.pv{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:light-dark(#f6ecef,#141012)}
+.pv.on{display:flex}
+.pv-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px max(3vw,12px);background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.pv-bar h3{margin:0;font-size:18px;flex:1 1 220px;line-height:1.3}
+.pv-bar .cnt{color:var(--mute);font-size:14px;white-space:nowrap}
+.pv-bar .msg{flex-basis:100%;min-height:0}
+.pv-pages{flex:1;overflow-y:auto;padding:18px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:16px;scroll-behavior:smooth}
+.pv-pages figure{flex:none;margin:0;width:min(100%,var(--w));background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12);border-radius:6px;overflow:hidden;position:relative}
+.pv-pages img{display:block;width:100%;height:auto;aspect-ratio:var(--ar)}
+.pv-pages figcaption{position:absolute;inset-inline-start:8px;bottom:6px;background:rgba(58,46,51,.75);color:#fff;font-size:13px;border-radius:6px;padding:1px 8px}
+body.lock{overflow:hidden}
+</style>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvt">
+  <div class="pv-bar">
+    <h3 id="pvt"></h3><span class="cnt" id="pvc"></span>
+    <button class="btn" id="pvdl">تنزيل الملف</button>
+    <button class="btn ghost" id="pvx" aria-label="إغلاق المعاينة">إغلاق ✕</button>
+    <div class="msg" id="pvm" aria-live="polite"></div>
+  </div>
+  <div class="pv-pages" id="pvp"></div>
+</div>
+<script id="data" type="application/json">{"files": [{"name": "دفتر التحضير - الفصل 7 - القسمة على عدد من رقم واحد", "path": "files/plans-7.txt", "group": "lesson", "ch": 7, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 8, "kb": 225, "key": "plans-7", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 7 - القسمة على عدد من رقم واحد", "path": "files/worksheets-7.txt", "group": "lesson", "ch": 7, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 10, "kb": 223, "key": "worksheets-7", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 7 - القسمة على عدد من رقم واحد", "path": "files/exit-7.txt", "group": "lesson", "ch": 7, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 9, "kb": 220, "key": "exit-7", "ext": "docx", "land": false}, {"name": "اختبار الفصل 7 - القسمة على عدد من رقم واحد", "path": "files/test-7.txt", "group": "lesson", "ch": 7, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 40, "key": "test-7", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 7 - القسمة على عدد من رقم واحد", "path": "files/key-7.txt", "group": "lesson", "ch": 7, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 40, "key": "key-7", "ext": "docx", "land": false, "order": 1}, {"name": "دفتر التحضير - الفصل 8 - الأشكال الهندسية والاستدلال المكاني", "path": "files/plans-8.txt", "group": "lesson", "ch": 8, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 10, "kb": 226, "key": "plans-8", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 8 - الأشكال الهندسية والاستدلال المكاني", "path": "files/worksheets-8.txt", "group": "lesson", "ch": 8, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 12, "kb": 416, "key": "worksheets-8", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 8 - الأشكال الهندسية والاستدلال المكاني", "path": "files/exit-8.txt", "group": "lesson", "ch": 8, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 11, "kb": 221, "key": "exit-8", "ext": "docx", "land": false}, {"name": "اختبار الفصل 8 - الأشكال الهندسية والاستدلال المكاني", "path": "files/test-8.txt", "group": "lesson", "ch": 8, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 62, "key": "test-8", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 8 - الأشكال الهندسية والاستدلال المكاني", "path": "files/key-8.txt", "group": "lesson", "ch": 8, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 62, "key": "key-8", "ext": "docx", "land": false, "order": 1}, {"name": "دفتر التحضير - الفصل 9 - القياس", "path": "files/plans-9.txt", "group": "lesson", "ch": 9, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 9, "kb": 225, "key": "plans-9", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 9 - القياس", "path": "files/worksheets-9.txt", "group": "lesson", "ch": 9, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 11, "kb": 341, "key": "worksheets-9", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 9 - القياس", "path": "files/exit-9.txt", "group": "lesson", "ch": 9, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 10, "kb": 220, "key": "exit-9", "ext": "docx", "land": false}, {"name": "اختبار الفصل 9 - القياس", "path": "files/test-9.txt", "group": "lesson", "ch": 9, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 57, "key": "test-9", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 9 - القياس", "path": "files/key-9.txt", "group": "lesson", "ch": 9, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 57, "key": "key-9", "ext": "docx", "land": false, "order": 1}, {"name": "دفتر التحضير - الفصل 10 - الكسور الاعتيادية", "path": "files/plans-10.txt", "group": "lesson", "ch": 10, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 10, "kb": 226, "key": "plans-10", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 10 - الكسور الاعتيادية", "path": "files/worksheets-10.txt", "group": "lesson", "ch": 10, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 12, "kb": 283, "key": "worksheets-10", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 10 - الكسور الاعتيادية", "path": "files/exit-10.txt", "group": "lesson", "ch": 10, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 11, "kb": 221, "key": "exit-10", "ext": "docx", "land": false}, {"name": "اختبار الفصل 10 - الكسور الاعتيادية", "path": "files/test-10.txt", "group": "lesson", "ch": 10, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 54, "key": "test-10", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 10 - الكسور الاعتيادية", "path": "files/key-10.txt", "group": "lesson", "ch": 10, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 54, "key": "key-10", "ext": "docx", "land": false, "order": 1}, {"name": "دفتر التحضير - الفصل 11 - الكسور العشرية", "path": "files/plans-11.txt", "group": "lesson", "ch": 11, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 9, "kb": 225, "key": "plans-11", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 11 - الكسور العشرية", "path": "files/worksheets-11.txt", "group": "lesson", "ch": 11, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 11, "kb": 248, "key": "worksheets-11", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 11 - الكسور العشرية", "path": "files/exit-11.txt", "group": "lesson", "ch": 11, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 10, "kb": 220, "key": "exit-11", "ext": "docx", "land": false}, {"name": "اختبار الفصل 11 - الكسور العشرية", "path": "files/test-11.txt", "group": "lesson", "ch": 11, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 45, "key": "test-11", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 11 - الكسور العشرية", "path": "files/key-11.txt", "group": "lesson", "ch": 11, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 45, "key": "key-11", "ext": "docx", "land": false, "order": 1}, {"name": "دفتر التحضير - الفصل 12 - جمع الكسور العشرية وطرحها", "path": "files/plans-12.txt", "group": "lesson", "ch": 12, "kind": "دفتر التحضير", "desc": "تحضير كامل لكل درس في صفحة", "pages": 6, "kb": 222, "key": "plans-12", "ext": "docx", "land": true}, {"name": "أوراق العمل - الفصل 12 - جمع الكسور العشرية وطرحها", "path": "files/worksheets-12.txt", "group": "lesson", "ch": 12, "kind": "أوراق العمل", "desc": "ورقة لكل درس + نموذج الإجابة", "pages": 7, "kb": 224, "key": "worksheets-12", "ext": "docx", "land": false}, {"name": "بطاقات الخروج - الفصل 12 - جمع الكسور العشرية وطرحها", "path": "files/exit-12.txt", "group": "lesson", "ch": 12, "kind": "بطاقات الخروج", "desc": "بطاقتان في الصفحة + الإجابات", "pages": 7, "kb": 219, "key": "exit-12", "ext": "docx", "land": false}, {"name": "اختبار الفصل 12 - جمع الكسور العشرية وطرحها", "path": "files/test-12.txt", "group": "lesson", "ch": 12, "kind": "اختبار الفصل", "desc": "اختبار من 10 درجات: اختيار من متعدد وأسئلة مقالية", "pages": 2, "kb": 40, "key": "test-12", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصل 12 - جمع الكسور العشرية وطرحها", "path": "files/key-12.txt", "group": "lesson", "ch": 12, "kind": "نموذج إجابة الاختبار", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 2, "kb": 40, "key": "key-12", "ext": "docx", "land": false, "order": 1}, {"name": "الخطة الإثرائية - الجزء الثاني", "path": "files/enrich-plan.txt", "group": "term", "ch": null, "kind": "الخطة الإثرائية", "desc": "أهداف وأنشطة إثرائية لكل فصل", "pages": 8, "kb": 223, "key": "enrich-plan", "ext": "docx", "land": true}, {"name": "أوراق إثرائية للمتفوقات - الجزء الثاني", "path": "files/enrich-sheets.txt", "group": "term", "ch": null, "kind": "أوراق إثرائية للمتفوقات", "desc": "مسائل تفكير عليا لكل فصل + الإجابات", "pages": 8, "kb": 222, "key": "enrich-sheets", "ext": "docx", "land": false}, {"name": "خطة علاج الضعف - الجزء الثاني", "path": "files/remedial-plan.txt", "group": "term", "ch": null, "kind": "خطة علاج الضعف", "desc": "الخطأ الشائع وأسلوب علاجه لكل مهارة", "pages": 8, "kb": 223, "key": "remedial-plan", "ext": "docx", "land": true}, {"name": "أوراق علاجية - الجزء الثاني", "path": "files/remedial-sheets.txt", "group": "term", "ch": null, "kind": "أوراق علاجية", "desc": "أمثلة محلولة وتدريبات متدرجة + الإجابات", "pages": 8, "kb": 254, "key": "remedial-sheets", "ext": "docx", "land": false}, {"name": "تحليل المحتوى - الجزء الثاني", "path": "files/analysis.txt", "group": "term", "ch": null, "kind": "تحليل المحتوى", "desc": "المفاهيم، التعميمات، المهارات، القيم", "pages": 7, "kb": 224, "key": "analysis", "ext": "docx", "land": true}, {"name": "نواتج التعلم ومؤشرات الأداء - الجزء الثاني", "path": "files/outcomes.txt", "group": "term", "ch": null, "kind": "نواتج التعلم ومؤشرات الأداء", "desc": "ناتج التعلم، المؤشرات، المستوى، أداة القياس", "pages": 7, "kb": 222, "key": "outcomes", "ext": "docx", "land": true}, {"name": "أوراق المراجعة الشاملة - الجزء الثاني", "path": "files/review.txt", "group": "term", "ch": null, "kind": "أوراق المراجعة الشاملة", "desc": "مراجعة تدريبية لكل فصل + الإجابات", "pages": 12, "kb": 253, "key": "review", "ext": "docx", "land": false}, {"name": "الألعاب والأنشطة الصفية - الجزء الثاني", "path": "files/games.txt", "group": "term", "ch": null, "kind": "الألعاب والأنشطة الصفية", "desc": "12 لعبة جاهزة للطباعة والقص", "pages": 24, "kb": 224, "key": "games", "ext": "docx", "land": false}, {"name": "اختبار الفصلين 7 و8 - القسمة والأشكال الهندسية", "path": "files/test-7-8.txt", "group": "term", "ch": null, "kind": "اختبار الفصلين 7 و8", "desc": "اختبار من 20 درجة: اختيار من متعدد، صواب وخطأ، وأسئلة مقالية", "pages": 3, "kb": 58, "key": "test-7-8", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصلين 7 و8 - القسمة والأشكال الهندسية", "path": "files/key-7-8.txt", "group": "term", "ch": null, "kind": "نموذج إجابة اختبار الفصلين 7 و8", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 3, "kb": 59, "key": "key-7-8", "ext": "docx", "land": false, "order": 1}, {"name": "اختبار الفصلين 9 و10 - القياس والكسور الاعتيادية", "path": "files/test-9-10.txt", "group": "term", "ch": null, "kind": "اختبار الفصلين 9 و10", "desc": "اختبار من 20 درجة: اختيار من متعدد، صواب وخطأ، وأسئلة مقالية", "pages": 3, "kb": 62, "key": "test-9-10", "ext": "docx", "land": false, "order": 0}, {"name": "نموذج إجابة - اختبار الفصلين 9 و10 - القياس والكسور الاعتيادية", "path": "files/key-9-10.txt", "group": "term", "ch": null, "kind": "نموذج إجابة اختبار الفصلين 9 و10", "desc": "الإجابات الصحيحة محددة مع حل الأسئلة المقالية", "pages": 3, "kb": 62, "key": "key-9-10", "ext": "docx", "land": false, "order": 1}, {"name": "الخطة الفصلية - الفصل الثاني", "path": "files/my-term-plan.txt", "group": "term", "ch": null, "kind": "الخطة الفصلية", "desc": "توزيع الفصول الستة على الأسابيع مع الأهداف والاستراتيجيات وأساليب التقويم", "pages": 2, "kb": 329, "key": "my-term-plan", "ext": "docx", "land": true}, {"name": "الخطة التعليمية الأسبوعية 1448هـ - الفصل الثاني", "path": "files/my-weekly.txt", "group": "term", "ch": null, "kind": "الخطة التعليمية الأسبوعية", "desc": "خطة لكل أسبوع من 18 أسبوعًا: الدروس والأهداف والواجبات والقيمة السلوكية", "pages": 36, "kb": 329, "key": "my-weekly", "ext": "docx", "land": true}, {"name": "توزيع المنهج - رابع - الجزء الثاني", "path": "files/my-distribution.txt", "group": "term", "ch": null, "kind": "توزيع المنهج", "desc": "توزيع دروس الفصل الثاني على الأسابيع الثمانية عشر", "pages": 3, "kb": 363, "key": "my-distribution", "ext": "docx", "land": false}, {"name": "الاستراتيجيات - الجزء الثاني", "path": "files/my-strategies.txt", "group": "term", "ch": null, "kind": "الاستراتيجيات", "desc": "هدف كل درس وطريقة تنفيذه وأدوات تقويمه", "pages": 11, "kb": 240, "key": "my-strategies", "ext": "docx", "land": true}, {"name": "المهام الأدائية - الجزء الثاني", "path": "files/my-tasks.txt", "group": "term", "ch": null, "kind": "المهام الأدائية", "desc": "مهمة أدائية لكل فصل من الفصول الستة مع الدرجة", "pages": 6, "kb": 866, "key": "my-tasks", "ext": "docx", "land": false}, {"name": "بطاقة متابعة الكتاب - الجزء الثاني", "path": "files/my-book-card.txt", "group": "term", "ch": null, "kind": "بطاقة متابعة الكتاب", "desc": "واجب الكتاب لكل درس مع ملاحظات المعلمة وتوقيع ولي الأمر", "pages": 4, "kb": 391, "key": "my-book-card", "ext": "docx", "land": true}, {"name": "الاختبارات القصيرة - الجزء الثاني", "path": "files/my-quizzes.txt", "group": "term", "ch": null, "kind": "الاختبارات القصيرة", "desc": "12 اختبارًا قصيرًا، أربع نسخ في كل صفحة", "pages": 12, "kb": 314, "key": "my-quizzes", "ext": "pptx", "land": true}, {"name": "الخطة العلاجية - الجزء الثاني", "path": "files/my-remedial.txt", "group": "term", "ch": null, "kind": "الخطة العلاجية", "desc": "المهارات مع فيديو ولعبة واختبار تفاعلي لكل مهارة", "pages": 1, "kb": 718, "key": "my-remedial", "ext": "pptx", "land": false}, {"name": "مهارات الاختبار التشخيصي - الجزء الثاني", "path": "files/my-diagnostic.txt", "group": "term", "ch": null, "kind": "مهارات الاختبار التشخيصي", "desc": "مهارات الصف الرابع مع روابط التدرب على كل مهارة", "pages": 4, "kb": 334, "key": "my-diagnostic", "ext": "pptx", "land": false}], "chapters": [{"num": 7, "name": "القسمة على عدد من رقم واحد", "lessons": [["7-1", "القسمة مع باقٍ"], ["7-2", "قسمة مضاعفات 10، 100، 1000"], ["7-3", "خطة حل المسألة: التخمين والتحقق"], ["7-4", "تقدير ناتج القسمة"], ["7-5", "القسمة (الناتج من رقمين)"], ["7-6", "استقصاء حل المسألة: اختيار الخطة المناسبة"], ["7-7", "القسمة (الناتج من ثلاثة أرقام)"]]}, {"num": 8, "name": "الأشكال الهندسية والاستدلال المكاني", "lessons": [["8-1", "الأشكال الثلاثية الأبعاد"], ["8-2", "الأشكال الثنائية الأبعاد"], ["8-3", "خطة حل المسألة: البحث عن نمط"], ["8-4", "المستقيمات"], ["8-5", "الزوايا"], ["8-6", "المثلث"], ["8-7", "التماثل الدوراني"], ["8-8", "تمثيل النقاط على خط الأعداد"], ["8-9", "المستوى الإحداثي"]]}, {"num": 9, "name": "القياس", "lessons": [["9-1", "وحدات الطول المترية"], ["9-2", "قياس المحيط"], ["9-3", "قياس المساحة"], ["9-4", "وحدات السعة في النظام المتري"], ["9-5", "وحدات الكتلة في النظام المتري"], ["9-6", "خطة حل المسألة: التبرير المنطقي"], ["9-7", "تقدير الحجم وقياسه"], ["9-8", "الزمن المنقضي"]]}, {"num": 10, "name": "الكسور الاعتيادية", "lessons": [["10-1", "الكسور الاعتيادية"], ["10-2", "خطة حل المسألة: رسم صورة"], ["10-3", "تمثيل الكسور على خط الأعداد"], ["10-4", "الكسور المتكافئة"], ["10-5", "مقارنة الكسور وترتيبها"], ["10-6", "جمع الكسور المتشابهة"], ["10-7", "طرح الكسور المتشابهة"], ["10-8", "الأعداد الكسرية"], ["10-9", "استقصاء حل المسألة: اختيار الخطة المناسبة"]]}, {"num": 11, "name": "الكسور العشرية", "lessons": [["11-1", "الأعشار"], ["11-2", "الأجزاء من مئة"], ["11-3", "الأعداد الكسرية والكسور العشرية"], ["11-4", "خطة حل المسألة: إنشاء نموذج"], ["11-5", "تمثيل الكسور العشرية على خط الأعداد"], ["11-6", "مقارنة الكسور العشرية وترتيبها"], ["11-7", "تكافؤ الكسور الاعتيادية والكسور العشرية"], ["11-8", "الكسور العشرية والكسور الاعتيادية والأعداد الكسرية"]]}, {"num": 12, "name": "جمع الكسور العشرية وطرحها", "lessons": [["12-1", "تقريب الكسور العشرية"], ["12-2", "تقدير نواتج جمع الكسور العشرية وطرحها"], ["12-3", "خطة حل المسألة: الحل عكسيًا"], ["12-4", "جمع الكسور العشرية"], ["12-5", "طرح الكسور العشرية"]]}], "zipkb": 10901, "zip": "files/all.txt"}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const nLessons = D.chapters.reduce((a, c) => a + c.lessons.length, 0);
+const nPages = D.files.reduce((a, f) => a + f.pages, 0);
+$('stats').innerHTML = [[D.files.length, 'ملفًا'], [6, 'فصول'], [nLessons, 'درسًا'], [nPages, 'صفحة']].map(([n, t]) => `<span>${n} ${t}</span>`).join('');
+$('zipinfo').textContent = `جميع الملفات (${D.files.length} ملفًا) في ملف مضغوط واحد، حجمه نحو ${(D.zipkb / 1024).toFixed(1)} ميجابايت.`;
+$('nav').innerHTML = D.chapters.map(c => `<a href="#ch-${c.num}">الفصل ${c.num}</a>`).join('') + '<a href="#term-sec">ملفات الجزء كاملًا</a>';
+
+const card = (f, i) => `<article class="file ${f.group === 'term' ? 't2' : ''}" data-i="${i}" data-s="${esc(f.name + ' ' + f.desc)}">
+  <h4>${esc(f.kind)}</h4><p class="d">${esc(f.desc)}</p>
+  <div class="meta"><span><b>${f.pages}</b> صفحة</span><span><b>${f.kb}</b> ك.ب</span><span>${f.ext === 'pptx' ? 'PowerPoint' : 'Word'}</span></div>
+  <div class="acts"><button class="btn" data-pv="${i}">معاينة</button><button class="btn ghost" data-dl="${i}">تنزيل</button></div>
+  <div class="msg" aria-live="polite"></div></article>`;
+
+$('shelves').innerHTML = D.chapters.map(c => {
+  const fs = D.files.map((f, i) => [f, i]).filter(([f]) => f.ch === c.num);
+  return `<div class="shelf" id="ch-${c.num}" data-lessons="${esc(c.lessons.map(l => l[1]).join(' '))}">
+    <div class="shelf-h"><div class="num">${c.num}</div><div><h3>${esc(c.name)}</h3><p>${c.lessons.length} دروس</p></div></div>
+    <div class="grid">${fs.map(([f, i]) => card(f, i)).join('')}</div>
+    <details class="lessons"><summary>دروس الفصل</summary><ol>${c.lessons.map(l => `<li><span>${esc(l[0])}</span>${esc(l[1])}</li>`).join('')}</ol></details></div>`;
+}).join('');
+$('term').innerHTML = D.files.map((f, i) => [f, i]).filter(([f]) => f.group === 'term').map(([f, i]) => card(f, i)).join('');
+
+let filt = 'all';
+function apply() {
+  const q = $('q').value.trim();
+  let shown = 0;
+  document.querySelectorAll('.shelf[id^=ch-]').forEach(sh => {
+    let any = 0;
+    const lessonHit = q && sh.dataset.lessons.includes(q);
+    sh.querySelectorAll('.file').forEach(el => {
+      const ok = filt !== 'term' && (!q || lessonHit || el.dataset.s.includes(q) || sh.querySelector('h3').textContent.includes(q));
+      el.style.display = ok ? '' : 'none'; any += ok;
+    });
+    if (lessonHit) sh.querySelector('details').open = true;
+    sh.style.display = any ? '' : 'none'; shown += any;
+  });
+  let t = 0;
+  document.querySelectorAll('#term .file').forEach(el => {
+    const ok = filt !== 'lesson' && (!q || el.dataset.s.includes(q));
+    el.style.display = ok ? '' : 'none'; t += ok;
+  });
+  $('lessons-sec').style.display = filt === 'term' || !shown ? 'none' : '';
+  $('term-sec').style.display = t ? '' : 'none';
+  $('empty').style.display = shown + t ? 'none' : 'block';
+}
+$('q').addEventListener('input', apply);
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  filt = b.dataset.f;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  apply();
+}));
+
+let dlp = null;
+function getDl() {
+  if (!dlp) dlp = (async () => {
+    for (let i = 0; i < 40 && !(window.claude && window.claude.use); i++) await new Promise(r => setTimeout(r, 100));
+    if (!(window.claude && window.claude.use)) return null;
+    try { return await window.claude.use('downloads'); } catch (e) { return null; }
+  })();
+  return dlp;
+}
+getDl();
+const MSG = {declined: 'تم إلغاء التنزيل.', rate_limited: 'يوجد تنزيل بانتظار تأكيدك، أكّديه أو حاولي بعد لحظات.', host_unavailable: 'هذا التطبيق لا يحفظ الملفات؛ افتحي الصفحة من المتصفح على الحاسب.', too_large: 'الملف كبير على هذا التطبيق؛ جرّبي من المتصفح.'};
+const fallback = 'تعذّر التنزيل هنا. افتحي الصفحة من claude.ai في المتصفح، أو نزّلي الملف المضغوط المرسل في المحادثة.';
+async function save(path, filename, btn, msg) {
+  btn.disabled = true; msg.textContent = 'جارٍ تجهيز الملف…';
+  try {
+    const dl = await getDl();
+    if (!dl) { msg.textContent = fallback; return; }
+    const r = await fetch(path);
+    if (!r.ok) throw {code: 'fetch'};
+    const b64 = (await r.text()).trim();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    msg.textContent = 'أكّدي الحفظ في النافذة التي تظهر…';
+    await dl.save({filename, data: new Blob([bytes])});
+    msg.textContent = 'تم التنزيل ✓';
+  } catch (e) {
+    msg.textContent = MSG[e && e.code] || fallback;
+  } finally { btn.disabled = false; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dl]'); if (!b) return;
+  const f = D.files[+b.dataset.dl];
+  save(f.path, f.name + '.' + f.ext, b, b.closest('.file').querySelector('.msg'));
+});
+let cur = -1;
+function openPv(i) {
+  const f = D.files[i]; cur = i;
+  const land = f.land;
+  $('pvt').textContent = f.name;
+  $('pvc').textContent = f.pages + ' صفحة';
+  $('pvm').textContent = '';
+  const p = $('pvp');
+  p.style.setProperty('--w', land ? '1100px' : '800px');
+  p.style.setProperty('--ar', land ? '1.414' : '0.707');
+  p.innerHTML = '<p class="msg" style="text-align:center">جارٍ تحميل المعاينة…</p>';
+  const token = i;
+  fetch('pv/' + f.key + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(pages => {
+    if (cur !== token) return;
+    p.innerHTML = pages.map((b, k) => `<figure><img decoding="async" src="data:image/jpeg;base64,${b}" alt="صفحة ${k + 1}"><figcaption>${k + 1} / ${pages.length}</figcaption></figure>`).join('');
+  }).catch(() => { if (cur === token) p.innerHTML = '<p class="msg" style="text-align:center">تعذّر تحميل المعاينة، أعيدي المحاولة.</p>'; });
+  p.scrollTop = 0;
+  $('pv').classList.add('on'); document.body.classList.add('lock');
+  $('pvx').focus();
+}
+function closePv() { $('pv').classList.remove('on'); document.body.classList.remove('lock'); cur = -1; }
+$('pvx').addEventListener('click', closePv);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur >= 0) closePv(); });
+$('pvdl').addEventListener('click', e => { if (cur < 0) return; const f = D.files[cur]; save(f.path, f.name + '.' + f.ext, e.currentTarget, $('pvm')); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) openPv(+b.dataset.pv); });
+$('zipbtn').addEventListener('click', e => save(D.zip, 'المكتبة المتكاملة - رياضيات رابع ف2.zip', e.currentTarget, $('zipmsg')));
+}
+</script>
+</body>
+</html>
